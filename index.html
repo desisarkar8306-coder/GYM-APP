@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Automation System</title>
+  <meta name="theme-color" content="#090b0c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Iron Pulse Fitness" />
+  <link id="dynamic-manifest" rel="manifest" href="./manifest.json" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              bg: '#090b0c',
+              card: '#111518',
+              elevated: '#171d22',
+              border: '#232b31',
+              green: '#2ee86c',
+              yellow: '#fbbf24',
+              red: '#f87171'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #090b0c;
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glow-green { box-shadow: 0 0 0 1px rgba(46, 232, 108, 0.28), 0 8px 30px rgba(46, 232, 108, 0.08); }
+    .nav-btn.active {
+      background: rgba(46, 232, 108, 0.14);
+      color: #2ee86c;
+      border-color: rgba(46, 232, 108, 0.35);
+    }
+    .mobile-nav-btn.active { color: #2ee86c; }
+    .wa-bg {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #263038; border-radius: 9999px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      #qr-print-area { border: 2px solid #111; color: #000; background: #fff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+
+  <!-- ONE-TIME SETUP WIZARD OVERLAY -->
+  <div id="setup-overlay" class="fixed inset-0 z-[55] hidden bg-[#090b0c]/98 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-brand-card border border-brand-border rounded-2xl p-6 shadow-2xl my-4">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-xl bg-brand-green text-black flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-extrabold text-white">One-Time App Setup</h2>
+          <p class="text-xs text-gray-400">Bas ek baar naam & details bharo — app ready ho jaayega</p>
+        </div>
+      </div>
+      <form id="setup-wizard-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">App / Gym Ka Naam *</label>
+          <input id="wiz-gym-name" type="text" required placeholder="e.g. Royal Fitness Gym" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-green" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Owner Name *</label>
+            <input id="wiz-owner-name" type="text" required placeholder="e.g. Mohit Sharma" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-green" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">WhatsApp Number *</label>
+            <input id="wiz-owner-phone" type="tel" required placeholder="e.g. 9876543210" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-green" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Monthly Fees (₹)</label>
+            <input id="wiz-monthly-fee" type="number" min="0" value="1500" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">4-Digit Owner PIN</label>
+            <input id="wiz-pin" type="text" maxlength="4" value="1234" placeholder="1234" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">UPI ID / Payment Link</label>
+          <input id="wiz-payment-link" type="text" placeholder="e.g. upi://pay?pa=yourname@upi" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-green" />
+        </div>
+        <label class="flex items-center gap-2.5 text-xs text-gray-300 cursor-pointer pt-1">
+          <input id="wiz-pin-enabled" type="checkbox" class="rounded accent-[#2ee86c] w-4 h-4" />
+          App kholte waqt PIN lock maango
+        </label>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="btn-skip-setup" class="px-4 py-2.5 rounded-xl bg-brand-elevated hover:bg-[#222b33] text-xs font-semibold text-gray-300 transition">Skip</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-sm font-extrabold transition">Save & Start App →</button>
+        </div>
+      </form>
+      <p class="text-[11px] text-gray-500 text-center mt-3">Ye sirf ek baar poochega. Baad mein kabhi bhi Edit tab se badal sakte ho.</p>
+    </div>
+  </div>
+
+  <!-- PIN LOCK OVERLAY -->
+  <div id="pin-overlay" class="fixed inset-0 z-50 hidden bg-[#090b0c]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-brand-card border border-brand-border rounded-2xl p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 mx-auto rounded-xl bg-[#2ee86c]/15 text-brand-green flex items-center justify-center mb-3">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <h2 id="pin-gym-name" class="text-lg font-bold text-white">Iron Pulse Fitness</h2>
+      <p class="text-xs text-gray-400 mt-1">Owner PIN daalein dashboard kholne ke liye</p>
+      <div id="pin-dots" class="flex justify-center gap-3 my-5">
+        <span class="w-3.5 h-3.5 rounded-full border border-gray-600"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-gray-600"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-gray-600"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-gray-600"></span>
+      </div>
+      <p id="pin-error" class="text-xs text-brand-red h-4 mb-2"></p>
+      <div class="grid grid-cols-3 gap-2.5">
+        <button data-pin="1" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">1</button>
+        <button data-pin="2" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">2</button>
+        <button data-pin="3" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">3</button>
+        <button data-pin="4" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">4</button>
+        <button data-pin="5" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">5</button>
+        <button data-pin="6" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">6</button>
+        <button data-pin="7" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">7</button>
+        <button data-pin="8" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">8</button>
+        <button data-pin="9" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">9</button>
+        <button id="pin-clear" class="py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] text-xs font-semibold text-gray-400 transition">Clear</button>
+        <button data-pin="0" class="pin-key py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] font-semibold text-white transition">0</button>
+        <button id="pin-back" class="py-3 rounded-xl bg-brand-elevated hover:bg-[#222b33] flex items-center justify-center text-gray-300 transition" aria-label="Backspace">
+          <i data-lucide="delete" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-gray-500 mt-4">Default PIN: <span id="pin-hint" class="text-gray-300 font-semibold">1234</span> (Edit tab se badal sakte ho)</p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-[#090b0c]/90 backdrop-blur-md border-b border-brand-border no-print">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="gym-avatar" class="w-9 h-9 rounded-xl bg-brand-green text-black font-extrabold text-sm flex items-center justify-center shrink-0">IP</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="header-gym-name" class="text-sm sm:text-base font-bold text-white truncate">Iron Pulse Fitness</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#2ee86c]/15 text-brand-green shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse"></span> LIVE
+            </span>
+          </div>
+          <p id="header-owner" class="text-[11px] text-gray-400 truncate">Gym Automation System</p>
+        </div>
+      </div>
+
+      <!-- DESKTOP NAV -->
+      <nav class="hidden lg:flex items-center gap-1.5">
+        <button data-tab="dashboard" class="nav-btn active flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-xs font-semibold text-gray-300 hover:text-white hover:bg-brand-elevated transition whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button data-tab="members" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-xs font-semibold text-gray-300 hover:text-white hover:bg-brand-elevated transition whitespace-nowrap">
+          <i data-lucide="users" class="w-4 h-4"></i> Members
+        </button>
+        <button data-tab="qr" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-xs font-semibold text-gray-300 hover:text-white hover:bg-brand-elevated transition whitespace-nowrap">
+          <i data-lucide="qr-code" class="w-4 h-4"></i> QR Form
+        </button>
+        <button data-tab="reminders" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-xs font-semibold text-gray-300 hover:text-white hover:bg-brand-elevated transition whitespace-nowrap">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i> Reminders
+        </button>
+        <button data-tab="bot" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-xs font-semibold text-gray-300 hover:text-white hover:bg-brand-elevated transition whitespace-nowrap">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Gym Bot
+        </button>
+        <button data-tab="settings" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-xs font-semibold text-gray-300 hover:text-white hover:bg-brand-elevated transition whitespace-nowrap">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Edit / Settings
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-add-member-top" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition whitespace-nowrap">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Add Member</span>
+        </button>
+        <button id="btn-install-mobile" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-brand-card border border-brand-border hover:bg-brand-elevated text-brand-green text-xs font-semibold transition" title="Install on Mobile">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+        <button id="btn-lock-app" class="p-2 rounded-xl bg-brand-card border border-brand-border hover:bg-brand-elevated text-gray-300 hover:text-white transition" title="Lock with PIN">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-24 lg:pb-8 space-y-5">
+
+    <!-- 1. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="tab-view space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400 font-medium">Active members</span>
+            <i data-lucide="users" class="w-4 h-4 text-brand-green"></i>
+          </div>
+          <p id="kpi-active" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">0</p>
+          <p id="kpi-total-sub" class="text-[11px] text-gray-500 mt-1">Total 0 registered</p>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400 font-medium">Fees baaki</span>
+            <i data-lucide="alert-circle" class="w-4 h-4 text-brand-red"></i>
+          </div>
+          <p id="kpi-due-count" class="text-2xl sm:text-3xl font-extrabold text-brand-red mt-2">0</p>
+          <p id="kpi-expiring-sub" class="text-[11px] text-gray-500 mt-1">0 expiring soon</p>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400 font-medium">Pending amount</span>
+            <i data-lucide="indian-rupee" class="w-4 h-4 text-brand-yellow"></i>
+          </div>
+          <p id="kpi-pending-amt" class="text-2xl sm:text-3xl font-extrabold text-brand-yellow mt-2">₹0</p>
+          <p class="text-[11px] text-gray-500 mt-1">Unpaid & expiring</p>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-400 font-medium">Is mahine join</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-brand-green"></i>
+          </div>
+          <p id="kpi-joined-month" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">0</p>
+          <p id="kpi-collected-amt" class="text-[11px] text-brand-green mt-1">₹0 collected</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Fees Baaki Action List -->
+        <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Fees baaki & Expiring soon</h2>
+              <p class="text-xs text-gray-400">Ek tap mein call, WhatsApp reminder ya cash renew</p>
+            </div>
+            <button data-goto="reminders" class="goto-btn text-xs font-semibold text-brand-green hover:underline whitespace-nowrap">Sab reminders →</button>
+          </div>
+          <div id="dashboard-due-list" class="space-y-2.5 flex-1"></div>
+        </div>
+
+        <!-- Status Chart + Loss Recovery Banner -->
+        <div class="space-y-4">
+          <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-white mb-1">Membership Status</h2>
+            <p class="text-xs text-gray-400 mb-3">Live split across all members</p>
+            <div class="relative h-56">
+              <canvas id="statusChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-brand-card border border-brand-border rounded-2xl p-4 glow-green">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-[#fbbf24]/15 text-brand-yellow flex items-center justify-center shrink-0">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white">Quick Demo Actions</p>
+                <p class="text-[11px] text-gray-400 mt-0.5">Gym owner ko dikhane ke liye:</p>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <button data-goto="bot" class="goto-btn px-2.5 py-1.5 rounded-lg bg-brand-elevated hover:bg-[#222b33] text-[11px] font-semibold text-brand-green border border-brand-border transition">Try "paid Rahul"</button>
+                  <button data-goto="qr" class="goto-btn px-2.5 py-1.5 rounded-lg bg-brand-elevated hover:bg-[#222b33] text-[11px] font-semibold text-white border border-brand-border transition">Show QR Form</button>
+                  <button data-goto="settings" class="goto-btn px-2.5 py-1.5 rounded-lg bg-brand-elevated hover:bg-[#222b33] text-[11px] font-semibold text-brand-yellow border border-brand-border transition">Edit App</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MEMBERS DIRECTORY VIEW -->
+    <section id="view-members" class="tab-view hidden space-y-4">
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Members Directory</h2>
+            <p class="text-xs text-gray-400">Kisi bhi member ko add, edit, delete ya renew karo</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-elevated hover:bg-[#222b33] border border-brand-border text-xs font-semibold text-gray-200 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+            <button id="btn-add-member-dir" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Member
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-3 mb-4">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="member-search" type="text" placeholder="Naam ya WhatsApp number search karo..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-green" />
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="member-filters">
+            <button data-filter="all" class="filter-chip px-3 py-2 rounded-xl text-xs font-semibold bg-brand-green text-black">All</button>
+            <button data-filter="active" class="filter-chip px-3 py-2 rounded-xl text-xs font-semibold bg-brand-elevated text-gray-300 border border-brand-border hover:text-white">Active</button>
+            <button data-filter="expiring" class="filter-chip px-3 py-2 rounded-xl text-xs font-semibold bg-brand-elevated text-gray-300 border border-brand-border hover:text-white">Expiring (≤3d)</button>
+            <button data-filter="overdue" class="filter-chip px-3 py-2 rounded-xl text-xs font-semibold bg-brand-elevated text-gray-300 border border-brand-border hover:text-white">Fees Baaki</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b border-brand-border text-[11px] uppercase tracking-wider text-gray-400">
+                <th class="py-3 px-2 font-semibold">Member</th>
+                <th class="py-3 px-2 font-semibold">Plan</th>
+                <th class="py-3 px-2 font-semibold">Start → Expiry</th>
+                <th class="py-3 px-2 font-semibold">Fees</th>
+                <th class="py-3 px-2 font-semibold">Status</th>
+                <th class="py-3 px-2 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="members-table-body" class="divide-y divide-brand-border/60 text-sm"></tbody>
+          </table>
+        </div>
+        <p id="members-empty" class="hidden text-center text-sm text-gray-500 py-8">Koi matching member nahi mila.</p>
+      </div>
+    </section>
+
+    <!-- 3. QR REGISTRATION FORM VIEW -->
+    <section id="view-qr" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Counter QR Card -->
+        <div id="qr-print-area" class="bg-brand-card border border-brand-border rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+          <span class="px-2.5 py-1 rounded-full bg-[#2ee86c]/15 text-brand-green text-[10px] font-bold uppercase tracking-wider mb-3">Counter Standee</span>
+          <h3 id="qr-gym-title" class="text-xl font-extrabold text-white">Iron Pulse Fitness</h3>
+          <p class="text-xs text-gray-400 mt-1 mb-5">Naye member? Scan karke join karo</p>
+          <div class="bg-white p-4 rounded-2xl shadow-lg inline-block">
+            <canvas id="qr-canvas" width="180" height="180" class="block"></canvas>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-4">5 details bharo → Welcome WhatsApp turant</p>
+          <button id="btn-print-qr" class="no-print mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-elevated hover:bg-[#222b33] border border-brand-border text-xs font-semibold text-white transition">
+            <i data-lucide="printer" class="w-4 h-4"></i> Print QR Standee
+          </button>
+        </div>
+
+        <!-- 5-Field New Member Form -->
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">New Member Form</h3>
+              <p class="text-xs text-gray-400">Sirf 5 details, entry seedha list mein</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-brand-green text-black text-[10px] font-bold">STEP 1</span>
+          </div>
+          <form id="qr-member-form" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">1 · Naam</label>
+              <input id="qr-name" type="text" required placeholder="e.g. Rahul Sharma" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-green" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">2 · WhatsApp number</label>
+              <input id="qr-phone" type="tel" required placeholder="e.g. 9876543210" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-green" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">3 · Plan</label>
+              <select id="qr-plan" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">4 · Start date</label>
+              <input id="qr-start" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">5 · Fees (₹)</label>
+              <input id="qr-fees" type="number" min="0" required class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-green hover:bg-[#26d460] text-black font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Join & Send Welcome
+            </button>
+          </form>
+        </div>
+
+        <!-- Live WhatsApp Welcome Preview -->
+        <div class="bg-brand-card border border-brand-border rounded-2xl overflow-hidden flex flex-col">
+          <div class="bg-[#1f2c33] px-4 py-3 flex items-center gap-3">
+            <div id="wa-prev-avatar" class="w-8 h-8 rounded-full bg-brand-green text-black font-bold text-xs flex items-center justify-center">IP</div>
+            <div>
+              <p id="wa-prev-gym" class="text-sm font-semibold text-white">Iron Pulse Fitness</p>
+              <p class="text-[10px] text-gray-300">WhatsApp Welcome Preview</p>
+            </div>
+          </div>
+          <div class="wa-bg flex-1 p-4 flex flex-col justify-between gap-4">
+            <div class="bg-[#202c33] text-gray-100 rounded-2xl rounded-tl-sm p-3.5 text-sm leading-relaxed whitespace-pre-line shadow" id="wa-welcome-preview"></div>
+            <div class="flex gap-2">
+              <button id="btn-copy-welcome" class="flex-1 py-2 rounded-xl bg-brand-elevated hover:bg-[#222b33] border border-brand-border text-xs font-semibold text-white transition flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Message
+              </button>
+              <button data-goto="settings" class="goto-btn px-3 py-2 rounded-xl bg-[#2ee86c]/15 text-brand-green text-xs font-semibold hover:bg-[#2ee86c]/25 transition">Edit Text</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 3 AUTO REMINDERS VIEW -->
+    <section id="view-reminders" class="tab-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">3 Auto Reminders, Zero Phone Calls</h2>
+          <p class="text-xs text-gray-400">Expiry se 3 din pehle, expiry ke din, aur 3 din baad — har reminder mein payment link</p>
+        </div>
+        <button data-goto="settings" class="goto-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-elevated hover:bg-[#222b33] border border-brand-border text-xs font-semibold text-brand-yellow self-start sm:self-auto transition">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Templates
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="reminder-cards-grid"></div>
+
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-white">Reminder Queue (Abhi kisko bhejna hai)</h3>
+          <span id="reminder-sent-badge" class="text-xs font-semibold text-brand-green bg-[#2ee86c]/10 px-2.5 py-1 rounded-full">0 reminders sent</span>
+        </div>
+        <div id="reminder-queue-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 5. WHATSAPP GYM BOT SIMULATOR -->
+    <section id="view-bot" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="lg:col-span-3 bg-brand-card border border-brand-border rounded-2xl overflow-hidden flex flex-col h-[560px]">
+          <div class="bg-[#1f2c33] px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-brand-green text-black flex items-center justify-center">
+                <i data-lucide="bot" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white">Gym Bot</p>
+                <p class="text-[11px] text-brand-green">online · cash entry & live report</p>
+              </div>
+            </div>
+            <button id="btn-clear-chat" class="text-[11px] text-gray-300 hover:text-white px-2.5 py-1 rounded-lg bg-black/20">Clear</button>
+          </div>
+
+          <div id="bot-messages" class="wa-bg flex-1 p-4 space-y-3 overflow-y-auto scrollbar-thin"></div>
+
+          <div class="bg-[#1a2228] px-3 pt-2.5 pb-2 border-t border-brand-border flex flex-wrap gap-1.5" id="bot-quick-chips">
+            <button data-cmd="report" class="bot-chip px-2.5 py-1 rounded-full bg-[#243038] hover:bg-[#2d3b44] text-[11px] font-semibold text-brand-green border border-brand-border">report</button>
+            <button data-cmd="due" class="bot-chip px-2.5 py-1 rounded-full bg-[#243038] hover:bg-[#2d3b44] text-[11px] font-semibold text-brand-yellow border border-brand-border">due</button>
+            <button data-cmd="paid Rahul" class="bot-chip px-2.5 py-1 rounded-full bg-[#243038] hover:bg-[#2d3b44] text-[11px] font-semibold text-white border border-brand-border">paid Rahul</button>
+            <button data-cmd="help" class="bot-chip px-2.5 py-1 rounded-full bg-[#243038] hover:bg-[#2d3b44] text-[11px] font-semibold text-gray-300 border border-brand-border">help</button>
+          </div>
+
+          <form id="bot-form" class="bg-[#1a2228] p-3 pt-1 flex items-center gap-2">
+            <input id="bot-input" type="text" placeholder='Type "paid Rahul" or "report"...' class="flex-1 px-4 py-2.5 rounded-full bg-[#26323a] text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-brand-green" />
+            <button type="submit" class="w-10 h-10 rounded-full bg-brand-green hover:bg-[#26d460] text-black flex items-center justify-center shrink-0 transition" aria-label="Send">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-brand-card border border-brand-border rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white mb-2">Bot Commands (Kaise use karein)</h3>
+            <div class="space-y-3 text-xs text-gray-300">
+              <div class="p-3 rounded-xl bg-brand-elevated border border-brand-border">
+                <code class="text-brand-green font-bold">paid &lt;naam&gt;</code>
+                <p class="text-gray-400 mt-1">Cash payment record karega, status Paid kar dega, aur expiry plan ke hisaab se extend ho jaayegi.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-elevated border border-brand-border">
+                <code class="text-brand-yellow font-bold">report</code>
+                <p class="text-gray-400 mt-1">Live hisaab: active members, aaj join, reminders gaye, expiring soon, aur fees baaki.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-elevated border border-brand-border">
+                <code class="text-brand-red font-bold">due</code>
+                <p class="text-gray-400 mt-1">Un sabhi members ki list jinki fees baaki hai ya 3 din mein expiry hai.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-brand-card border border-brand-border rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white mb-2">Recent Payments Log</h3>
+            <div id="payments-log-list" class="space-y-2 max-h-56 overflow-y-auto scrollbar-thin"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. EASY EDIT & SETTINGS VIEW -->
+    <section id="view-settings" class="tab-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Edit & Customize App</h2>
+          <p class="text-xs text-gray-400">Sab kuch yahin se easily change karo — auto-save ho jaata hai</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-json" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-elevated hover:bg-[#222b33] border border-brand-border text-xs font-semibold text-white transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup JSON
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-elevated hover:bg-[#222b33] border border-brand-border text-xs font-semibold text-white cursor-pointer transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import JSON
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-rerun-setup" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2ee86c]/15 hover:bg-[#2ee86c]/25 text-brand-green text-xs font-semibold transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Setup Wizard
+          </button>
+          <button id="btn-reset-demo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f87171]/15 hover:bg-[#f87171]/25 text-brand-red text-xs font-semibold transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Demo
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Gym Branding & PIN -->
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="dumbbell" class="w-4 h-4 text-brand-green"></i> Gym Branding & Owner PIN
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-gray-400 mb-1">Gym Name</label>
+              <input id="set-gym-name" type="text" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Owner Name</label>
+              <input id="set-owner-name" type="text" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Owner WhatsApp</label>
+              <input id="set-owner-phone" type="tel" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">UPI ID / Payment Link</label>
+              <input id="set-payment-link" type="text" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Dashboard PIN (4 digits)</label>
+              <input id="set-pin" type="text" maxlength="4" pattern="\d{4}" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 text-xs text-gray-300 cursor-pointer pt-1">
+            <input id="set-pin-enabled" type="checkbox" class="rounded accent-[#2ee86c] w-4 h-4" />
+            App open karte waqt PIN lock maango
+          </label>
+          <button id="btn-save-branding" class="px-4 py-2.5 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition">Save Changes</button>
+        </div>
+
+        <!-- Membership Plans Manager -->
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-brand-yellow"></i> Membership Plans & Fees
+            </h3>
+          </div>
+          <div id="plans-editor-list" class="space-y-2"></div>
+          <form id="add-plan-form" class="grid grid-cols-12 gap-2 pt-2 border-t border-brand-border">
+            <input id="new-plan-name" type="text" placeholder="Plan (e.g. 3 Months)" required class="col-span-5 px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-xs text-white focus:outline-none focus:border-brand-green" />
+            <input id="new-plan-days" type="number" min="1" placeholder="Days" required class="col-span-3 px-2.5 py-2 rounded-xl bg-brand-elevated border border-brand-border text-xs text-white focus:outline-none focus:border-brand-green" />
+            <input id="new-plan-price" type="number" min="0" placeholder="₹ Fees" required class="col-span-2 px-2.5 py-2 rounded-xl bg-brand-elevated border border-brand-border text-xs text-white focus:outline-none focus:border-brand-green" />
+            <button type="submit" class="col-span-2 py-2 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition">Add</button>
+          </form>
+        </div>
+
+        <!-- WhatsApp Message Templates -->
+        <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="message-square-text" class="w-4 h-4 text-brand-green"></i> Edit WhatsApp Message Templates
+            </h3>
+            <p class="text-[11px] text-gray-400 mt-1">Variables use karo: <code class="text-brand-green">{name}</code>, <code class="text-brand-green">{gym}</code>, <code class="text-brand-green">{plan}</code>, <code class="text-brand-green">{fees}</code>, <code class="text-brand-green">{start}</code>, <code class="text-brand-green">{expiry}</code></p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">Welcome Message (Join par)</label>
+              <textarea id="tpl-welcome" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-xs text-white focus:outline-none focus:border-brand-green"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-brand-green mb-1">Reminder 1 — 3 din pehle</label>
+              <textarea id="tpl-before" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-xs text-white focus:outline-none focus:border-brand-green"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-brand-yellow mb-1">Reminder 2 — Expiry ke din</label>
+              <textarea id="tpl-today" rows="3" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-xs text-white focus:outline-none focus:border-brand-green"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-brand-red mb-1">Reminder 3 — 3 din baad</label>
+              <textarea id="tpl-after" rows="3" class="w-full px-3 py-2.5 rounded-xl bg-brand-elevated border border-brand-border text-xs text-white focus:outline-none focus:border-brand-green"></textarea>
+            </div>
+          </div>
+          <button id="btn-save-templates" class="px-4 py-2.5 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition">Save Message Templates</button>
+        </div>
+
+        <!-- Business / Pricing Calculator from PDF page 9 -->
+        <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="calculator" class="w-4 h-4 text-brand-yellow"></i> Kitna Kamaoge? (Agency Pricing Calculator)
+              </h3>
+              <p class="text-[11px] text-gray-400">PDF page 9 ke hisaab se: ₹3,000 setup + ₹1,000/mahina = ₹15,000 pehla saal per gym</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">Number of Gyms</label>
+              <input id="calc-gyms" type="number" min="1" value="5" class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm font-bold text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">Setup fee / gym (₹)</label>
+              <input id="calc-setup" type="number" min="0" value="3000" class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm font-bold text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">Monthly fee / gym (₹)</label>
+              <input id="calc-monthly" type="number" min="0" value="1000" class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm font-bold text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">Cost / gym / mo (₹)</label>
+              <input id="calc-cost" type="number" min="0" value="150" class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm font-bold text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-brand-elevated border border-brand-border">
+              <p class="text-[11px] text-gray-400">Year 1 Revenue</p>
+              <p id="calc-out-rev" class="text-xl font-extrabold text-brand-green mt-1">₹75,000</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-brand-elevated border border-brand-border">
+              <p class="text-[11px] text-gray-400">Monthly Recurring (MRR)</p>
+              <p id="calc-out-mrr" class="text-xl font-extrabold text-brand-yellow mt-1">₹5,000</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-brand-elevated border border-brand-border">
+              <p class="text-[11px] text-gray-400">Year 1 Net Profit</p>
+              <p id="calc-out-profit" class="text-xl font-extrabold text-white mt-1">₹66,000</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0d1113]/95 backdrop-blur-md border-t border-brand-border grid grid-cols-6 px-1 py-2 no-print">
+    <button data-tab="dashboard" class="mobile-nav-btn active flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-400 py-1">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Home
+    </button>
+    <button data-tab="members" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-400 py-1">
+      <i data-lucide="users" class="w-4 h-4"></i> List
+    </button>
+    <button data-tab="qr" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-400 py-1">
+      <i data-lucide="qr-code" class="w-4 h-4"></i> QR
+    </button>
+    <button data-tab="reminders" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-400 py-1">
+      <i data-lucide="bell-ring" class="w-4 h-4"></i> Alerts
+    </button>
+    <button data-tab="bot" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-400 py-1">
+      <i data-lucide="message-circle" class="w-4 h-4"></i> Bot
+    </button>
+    <button data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-400 py-1">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Edit
+    </button>
+  </nav>
+
+  <!-- ADD / EDIT MEMBER MODAL -->
+  <div id="member-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-brand-card border border-brand-border rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="member-modal-title" class="text-base font-bold text-white">Add Member</h3>
+        <button id="close-member-modal" class="p-1.5 rounded-lg hover:bg-brand-elevated text-gray-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="member-modal-form" class="space-y-3">
+        <input type="hidden" id="edit-member-id" />
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Full Name</label>
+          <input id="m-name" type="text" required class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">WhatsApp Number</label>
+          <input id="m-phone" type="tel" required class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Plan</label>
+            <select id="m-plan" class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Fees (₹)</label>
+            <input id="m-fees" type="number" min="0" required class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Start Date</label>
+            <input id="m-start" type="date" required class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Expiry Date</label>
+            <input id="m-expiry" type="date" required class="w-full px-3 py-2 rounded-xl bg-brand-elevated border border-brand-border text-sm text-white focus:outline-none focus:border-brand-green" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="cancel-member-modal" class="flex-1 py-2.5 rounded-xl bg-brand-elevated hover:bg-[#222b33] text-xs font-semibold text-gray-300 transition">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAYMENT SUCCESS MODAL (matches PDF page 6) -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white text-gray-900 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-full bg-[#2ee86c] text-white flex items-center justify-center mb-4">
+        <i data-lucide="check" class="w-9 h-9 stroke-[3]"></i>
+      </div>
+      <h3 class="text-xl font-extrabold text-gray-900">Payment Successful</h3>
+      <p id="pay-modal-member" class="text-sm text-gray-600 mt-1"></p>
+      <div class="mt-4 inline-block px-5 py-2.5 rounded-2xl bg-[#0e2e19] text-[#2ee86c]">
+        <p class="text-[10px] uppercase tracking-wider text-gray-300">Membership</p>
+        <p id="pay-modal-expiry" class="text-sm font-bold">Renewed till — ✓</p>
+      </div>
+      <button id="close-payment-modal" class="mt-6 w-full py-2.5 rounded-xl bg-gray-900 hover:bg-black text-white text-sm font-bold transition">Done</button>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-brand-card border border-brand-border rounded-2xl p-5 text-center shadow-2xl">
+      <div class="w-11 h-11 mx-auto rounded-full bg-[#f87171]/15 text-brand-red flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-sm font-bold text-white">Member Delete Karein?</h3>
+      <p id="delete-member-name" class="text-xs text-gray-400 mt-1"></p>
+      <div class="flex gap-2 mt-4">
+        <button id="cancel-delete" class="flex-1 py-2 rounded-xl bg-brand-elevated text-xs font-semibold text-gray-300">Cancel</button>
+        <button id="confirm-delete" class="flex-1 py-2 rounded-xl bg-brand-red text-black text-xs font-bold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- INSTALL ON MOBILE MODAL -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-brand-card border border-brand-border rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-brand-green"></i> Mobile Mein Install Karein
+        </h3>
+        <button id="close-install-modal" class="p-1.5 rounded-lg hover:bg-brand-elevated text-gray-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="native-install-box" class="hidden mb-4 p-3 rounded-xl bg-[#2ee86c]/10 border border-brand-green/30 flex items-center justify-between gap-3">
+        <p class="text-xs text-gray-200">Direct one-tap install available hai!</p>
+        <button id="btn-native-install" class="px-3.5 py-2 rounded-xl bg-brand-green text-black text-xs font-bold shrink-0">Install App</button>
+      </div>
+      <div class="space-y-3 text-xs text-gray-300">
+        <div class="p-3.5 rounded-xl bg-brand-elevated border border-brand-border">
+          <p class="font-bold text-brand-green mb-1">Android (Chrome Browser)</p>
+          <ol class="list-decimal list-inside space-y-1 text-gray-300">
+            <li>App link ko mobile Chrome mein kholo</li>
+            <li>Top-right <strong class="text-white">3 dots (⋮)</strong> pe tap karo</li>
+            <li><strong class="text-white">"Add to Home screen"</strong> ya <strong class="text-white">"Install app"</strong> dabao</li>
+          </ol>
+        </div>
+        <div class="p-3.5 rounded-xl bg-brand-elevated border border-brand-border">
+          <p class="font-bold text-brand-yellow mb-1">iPhone / iPad (Safari)</p>
+          <ol class="list-decimal list-inside space-y-1 text-gray-300">
+            <li>App link ko Safari mein kholo</li>
+            <li>Neeche <strong class="text-white">Share</strong> icon dabao</li>
+            <li><strong class="text-white">"Add to Home Screen"</strong> choose karo</li>
+          </ol>
+        </div>
+        <p class="text-[11px] text-gray-400 leading-relaxed">Tip: Full offline PWA icon ke saath install karne ke liye di hui <strong class="text-white">gym_automation_mobile_pwa.zip</strong> ko Netlify Drop ya GitHub Pages pe free upload karke uska link phone mein kholo.</p>
+      </div>
+      <button id="ok-install-modal" class="mt-4 w-full py-2.5 rounded-xl bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition">Samajh Gaya</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-20 right-4 z-[60] hidden px-4 py-2.5 rounded-xl bg-[#16221a] border border-brand-green/40 text-brand-green text-xs font-semibold shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gym_automation_app_v1';
+
+    function isoDate(offsetDays = 0) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function fmtShortDate(iso) {
+      if (!iso) return '—';
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const [, m, d] = iso.split('-');
+      return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]}`;
+    }
+
+    function addDays(iso, days) {
+      const d = new Date(iso + 'T00:00:00');
+      d.setDate(d.getDate() + Number(days));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function diffDaysFromToday(expiryIso) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryIso + 'T00:00:00');
+      return Math.round((exp - today) / 86400000);
+    }
+
+    function inr(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function createDefaultState() {
+      return {
+        settings: {
+          gymName: 'Iron Pulse Fitness',
+          ownerName: 'Gym Owner',
+          ownerPhone: '9876543210',
+          paymentLink: 'https://upi.me/pay/ironpulse',
+          pin: '1234',
+          pinEnabled: false,
+          setupComplete: false,
+          templates: {
+            welcome: 'Welcome to {gym}, {name}! 💪\nAapka {plan} plan shuru ho gaya hai.\n📅 Start: {start}\n⏳ Expiry: {expiry}\nExpiry se pehle hum WhatsApp pe yaad dila denge 🔥',
+            before: 'Hi {name} 👋 aapka plan {expiry} ko khatam ho raha hai. Renew karein.',
+            today: '{name}, aaj aapka plan khatam ho raha hai 💪',
+            after: 'Plan khatam ho gaya. Wapas aao, link ready hai 🙌'
+          }
+        },
+        plans: [
+          { id: 'monthly', name: 'Monthly', days: 30, price: 1500 },
+          { id: 'quarterly', name: 'Quarterly', days: 90, price: 4000 },
+          { id: 'halfyearly', name: 'Half-Yearly', days: 180, price: 7500 },
+          { id: 'yearly', name: 'Yearly', days: 365, price: 14000 }
+        ],
+        members: [
+          { id: 'm1', name: 'Rahul Sharma', phone: '9876543210', planId: 'monthly', planName: 'Monthly', fees: 1500, start: isoDate(-27), expiry: isoDate(3) },
+          { id: 'm2', name: 'Amit Verma', phone: '9811223344', planId: 'monthly', planName: 'Monthly', fees: 1200, start: isoDate(-32), expiry: isoDate(-2) },
+          { id: 'm3', name: 'Neha Joshi', phone: '9822334455', planId: 'monthly', planName: 'Monthly', fees: 1500, start: isoDate(-30), expiry: isoDate(0) },
+          { id: 'm4', name: 'Vikram Singh', phone: '9833445566', planId: 'monthly', planName: 'Monthly', fees: 1500, start: isoDate(-33), expiry: isoDate(-3) },
+          { id: 'm5', name: 'Priya Mehta', phone: '9844556677', planId: 'quarterly', planName: 'Quarterly', fees: 4000, start: isoDate(-15), expiry: isoDate(75) },
+          { id: 'm6', name: 'Karan Patel', phone: '9855667788', planId: 'monthly', planName: 'Monthly', fees: 1500, start: isoDate(0), expiry: isoDate(30) },
+          { id: 'm7', name: 'Sneha Gupta', phone: '9866778899', planId: 'monthly', planName: 'Monthly', fees: 1500, start: isoDate(-10), expiry: isoDate(20) },
+          { id: 'm8', name: 'Rohan Yadav', phone: '9877889900', planId: 'monthly', planName: 'Monthly', fees: 1500, start: isoDate(-28), expiry: isoDate(2) }
+        ],
+        payments: [
+          { id: 'p1', memberName: 'Karan Patel', amount: 1500, method: 'Cash', date: isoDate(0) },
+          { id: 'p2', memberName: 'Sneha Gupta', amount: 1500, method: 'Online', date: isoDate(-10) },
+          { id: 'p3', memberName: 'Priya Mehta', amount: 4000, method: 'Online', date: isoDate(-15) }
+        ],
+        remindersSent: 5,
+        botMessages: [
+          { sender: 'bot', text: '👋 Namaste! Main Gym Bot hoon.\nCash entry ke liye likho: "paid Rahul"\nLive hisaab ke liye likho: "report"', time: 'Now' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.members)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return createDefaultState();
+    }
+
+    let state = loadState();
+    let currentFilter = 'all';
+    let currentTab = 'dashboard';
+    let statusChart = null;
+    let pendingDeleteId = null;
+    let pinEntry = '';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function getInitials(name) {
+      return (name || 'IP').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    }
+
+    function getMemberStatus(m) {
+      const diff = diffDaysFromToday(m.expiry);
+      if (diff < 0) return { key: 'overdue', label: `${Math.abs(diff)} din se due`, badge: 'bg-[#f87171]/15 text-brand-red border-brand-red/30', diff };
+      if (diff === 0) return { key: 'overdue', label: 'Aaj expiry', badge: 'bg-[#fbbf24]/15 text-brand-yellow border-brand-yellow/30', diff };
+      if (diff <= 3) return { key: 'expiring', label: `${diff} din bache`, badge: 'bg-[#fbbf24]/15 text-brand-yellow border-brand-yellow/30', diff };
+      return { key: 'active', label: `Active (${diff}d)`, badge: 'bg-[#2ee86c]/15 text-brand-green border-brand-green/30', diff };
+    }
+
+    function applyTemplate(tpl, member) {
+      return (tpl || '')
+        .replaceAll('{name}', member.name || 'Member')
+        .replaceAll('{gym}', state.settings.gymName)
+        .replaceAll('{plan}', member.planName || 'Monthly')
+        .replaceAll('{fees}', inr(member.fees))
+        .replaceAll('{start}', fmtDate(member.start))
+        .replaceAll('{expiry}', fmtDate(member.expiry));
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Message copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Message copied!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // TAB SWITCHING
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      if (tab === 'qr') {
+        drawQrPattern();
+        updateWelcomePreview();
+      }
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'members') renderMembers();
+      if (tab === 'reminders') renderReminders();
+      if (tab === 'bot') renderBot();
+      if (tab === 'settings') renderSettings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // HEADER & BRANDING
+    function renderHeader() {
+      const g = state.settings.gymName || 'Iron Pulse Fitness';
+      document.getElementById('header-gym-name').textContent = g;
+      document.getElementById('header-owner').textContent = state.settings.ownerName ? `Owner: ${state.settings.ownerName}` : 'Gym Automation System';
+      document.getElementById('gym-avatar').textContent = getInitials(g);
+      document.getElementById('pin-gym-name').textContent = g;
+      document.getElementById('pin-hint').textContent = state.settings.pin || '1234';
+      document.getElementById('qr-gym-title').textContent = g;
+      document.getElementById('wa-prev-gym').textContent = g;
+      document.getElementById('wa-prev-avatar').textContent = getInitials(g);
+      document.title = `${g} — Automation App`;
+      const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appleTitle) appleTitle.setAttribute('content', g);
+      updateDynamicPwaMeta(g, getInitials(g));
+    }
+
+    function updateDynamicPwaMeta(name, initials) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 192; c.height = 192;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#090b0c';
+        ctx.fillRect(0, 0, 192, 192);
+        ctx.fillStyle = '#2ee86c';
+        ctx.beginPath();
+        ctx.roundRect(16, 16, 160, 160, 36);
+        ctx.fill();
+        ctx.fillStyle = '#090b0c';
+        ctx.font = '800 68px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(initials, 96, 100);
+        const iconUrl = c.toDataURL('image/png');
+        const appleIcon = document.getElementById('dynamic-apple-icon');
+        if (appleIcon) appleIcon.href = iconUrl;
+        const manifestObj = {
+          name: name + ' — Gym Automation',
+          short_name: name.slice(0, 12),
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#090b0c',
+          theme_color: '#090b0c',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/png' }]
+        };
+        const mLink = document.getElementById('dynamic-manifest');
+        if (mLink && mLink.href.startsWith('data:')) {
+          mLink.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+      } catch (e) {}
+    }
+
+    function openSetupWizard() {
+      document.getElementById('wiz-gym-name').value = state.settings.gymName || '';
+      document.getElementById('wiz-owner-name').value = state.settings.ownerName || '';
+      document.getElementById('wiz-owner-phone').value = state.settings.ownerPhone || '';
+      const monthly = state.plans.find(p => p.id === 'monthly') || state.plans[0];
+      document.getElementById('wiz-monthly-fee').value = monthly ? monthly.price : 1500;
+      document.getElementById('wiz-pin').value = state.settings.pin || '1234';
+      document.getElementById('wiz-payment-link').value = state.settings.paymentLink || '';
+      document.getElementById('wiz-pin-enabled').checked = !!state.settings.pinEnabled;
+      document.getElementById('setup-overlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const box = document.getElementById('native-install-box');
+      if (box) box.classList.remove('hidden');
+    });
+
+    // DASHBOARD
+    function renderDashboard() {
+      const today = isoDate(0);
+      const thisMonth = today.slice(0, 7);
+
+      let activeCount = 0, dueCount = 0, expiringCount = 0, pendingAmt = 0, joinedMonth = 0;
+      const dueMembers = [];
+
+      state.members.forEach(m => {
+        const st = getMemberStatus(m);
+        if (m.start && m.start.startsWith(thisMonth)) joinedMonth++;
+        if (st.diff >= 0) activeCount++;
+        if (st.diff <= 0) {
+          dueCount++;
+          pendingAmt += Number(m.fees || 0);
+          dueMembers.push({ m, st });
+        } else if (st.diff <= 3) {
+          expiringCount++;
+          pendingAmt += Number(m.fees || 0);
+          dueMembers.push({ m, st });
+        }
+      });
+
+      const collected = state.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+      document.getElementById('kpi-active').textContent = activeCount;
+      document.getElementById('kpi-total-sub').textContent = `Total ${state.members.length} registered`;
+      document.getElementById('kpi-due-count').textContent = dueCount;
+      document.getElementById('kpi-expiring-sub').textContent = `${expiringCount} expiring soon (≤3d)`;
+      document.getElementById('kpi-pending-amt').textContent = inr(pendingAmt);
+      document.getElementById('kpi-joined-month').textContent = joinedMonth;
+      document.getElementById('kpi-collected-amt').textContent = `${inr(collected)} recorded`;
+
+      const listEl = document.getElementById('dashboard-due-list');
+      dueMembers.sort((a, b) => a.st.diff - b.st.diff);
+
+      if (dueMembers.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center rounded-xl bg-brand-elevated border border-brand-border text-sm text-brand-green font-semibold">🎉 Sabki fees paid hai! Koi due nahi.</div>`;
+      } else {
+        listEl.innerHTML = dueMembers.map(({ m, st }) => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-brand-elevated border ${st.diff < 0 ? 'border-brand-red/30' : 'border-brand-border'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-bold text-sm text-white">${escapeHtml(m.name)}</p>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${st.badge}">${escapeHtml(st.label)}</span>
+              </div>
+              <p class="text-xs text-gray-400 mt-0.5">${inr(m.fees)} · ${escapeHtml(m.planName)} · Expiry: ${fmtDate(m.expiry)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="tel:${escapeHtml(m.phone)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-green hover:bg-[#26d460] text-black text-xs font-bold transition">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+              </a>
+              <button data-action="wa" data-id="${m.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] text-xs font-semibold transition" title="WhatsApp Reminder">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              </button>
+              <button data-action="pay" data-id="${m.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-yellow/15 hover:bg-brand-yellow/25 text-brand-yellow text-xs font-semibold transition">
+                Paid
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Update Chart.js
+      const pureActive = Math.max(0, state.members.filter(m => diffDaysFromToday(m.expiry) > 3).length);
+      const expiringOnly = state.members.filter(m => { const d = diffDaysFromToday(m.expiry); return d > 0 && d <= 3; }).length;
+      const overdueOnly = state.members.filter(m => diffDaysFromToday(m.expiry) <= 0).length;
+
+      const ctx = document.getElementById('statusChart').getContext('2d');
+      if (statusChart) {
+        statusChart.data.datasets[0].data = [pureActive, expiringOnly, overdueOnly];
+        statusChart.update();
+      } else if (window.Chart) {
+        statusChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Active', 'Expiring (≤3d)', 'Fees Baaki'],
+            datasets: [{
+              data: [pureActive, expiringOnly, overdueOnly],
+              backgroundColor: ['#2ee86c', '#fbbf24', '#f87171'],
+              borderColor: '#111518',
+              borderWidth: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 10, padding: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    // MEMBERS DIRECTORY
+    function renderMembers() {
+      const q = (document.getElementById('member-search').value || '').trim().toLowerCase();
+      const filtered = state.members.filter(m => {
+        const matchQ = !q || m.name.toLowerCase().includes(q) || (m.phone || '').includes(q);
+        if (!matchQ) return false;
+        const st = getMemberStatus(m);
+        if (currentFilter === 'active') return st.diff > 3;
+        if (currentFilter === 'expiring') return st.diff > 0 && st.diff <= 3;
+        if (currentFilter === 'overdue') return st.diff <= 0;
+        return true;
+      });
+
+      const tbody = document.getElementById('members-table-body');
+      const emptyEl = document.getElementById('members-empty');
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered.map(m => {
+        const st = getMemberStatus(m);
+        return `
+          <tr class="hover:bg-brand-elevated/60 transition">
+            <td class="py-3 px-2">
+              <p class="font-semibold text-white">${escapeHtml(m.name)}</p>
+              <p class="text-[11px] text-gray-400">${escapeHtml(m.phone)}</p>
+            </td>
+            <td class="py-3 px-2 text-xs text-gray-300">${escapeHtml(m.planName)}</td>
+            <td class="py-3 px-2 text-xs text-gray-300">${fmtShortDate(m.start)} → <span class="text-white font-medium">${fmtShortDate(m.expiry)}</span></td>
+            <td class="py-3 px-2 text-xs font-bold text-brand-yellow">${inr(m.fees)}</td>
+            <td class="py-3 px-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${st.badge} whitespace-nowrap">${escapeHtml(st.label)}</span></td>
+            <td class="py-3 px-2 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button data-action="pay" data-id="${m.id}" class="px-2 py-1 rounded-lg bg-[#2ee86c]/15 hover:bg-[#2ee86c]/25 text-brand-green text-[11px] font-bold" title="Renew / Mark Paid">Renew</button>
+                <button data-action="wa" data-id="${m.id}" class="p-1.5 rounded-lg bg-brand-elevated hover:bg-[#222b33] text-[#25D366]" title="WhatsApp Reminder"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+                <button data-action="edit" data-id="${m.id}" class="p-1.5 rounded-lg bg-brand-elevated hover:bg-[#222b33] text-gray-300" title="Edit Member"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button data-action="delete" data-id="${m.id}" class="p-1.5 rounded-lg bg-brand-elevated hover:bg-[#f87171]/20 text-brand-red" title="Delete Member"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renewMember(id, method = 'Online', silentModal = false) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return null;
+      const plan = state.plans.find(p => p.id === m.planId) || state.plans[0];
+      const baseDate = diffDaysFromToday(m.expiry) >= 0 ? m.expiry : isoDate(0);
+      m.expiry = addDays(baseDate, plan ? plan.days : 30);
+      state.payments.unshift({
+        id: 'p' + Date.now(),
+        memberName: m.name,
+        amount: m.fees,
+        method,
+        date: isoDate(0)
+      });
+      saveState();
+      if (!silentModal) {
+        document.getElementById('pay-modal-member').textContent = `${m.name} · ${inr(m.fees)} (${method})`;
+        document.getElementById('pay-modal-expiry').textContent = `Renewed till ${fmtShortDate(m.expiry)} ✓`;
+        document.getElementById('payment-modal').classList.remove('hidden');
+      }
+      renderDashboard();
+      renderMembers();
+      renderReminders();
+      if (currentTab === 'bot') renderBot();
+      if (window.lucide) lucide.createIcons();
+      return m;
+    }
+
+    function openWhatsAppForMember(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      const diff = diffDaysFromToday(m.expiry);
+      const tpl = diff < 0 ? state.settings.templates.after : diff === 0 ? state.settings.templates.today : state.settings.templates.before;
+      const msg = `${applyTemplate(tpl, m)}\n💳 Pay ${inr(m.fees)}: ${state.settings.paymentLink}`;
+      state.remindersSent = (state.remindersSent || 0) + 1;
+      saveState();
+      renderReminders();
+      const digits = (m.phone || '').replace(/\D/g, '');
+      const fullPhone = digits.length === 10 ? `91${digits}` : digits;
+      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+      showToast(`Reminder logged for ${m.name}`);
+    }
+
+    // QR FORM & DETERMINISTIC QR PATTERN
+    function populatePlanSelects() {
+      const opts = state.plans.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${inr(p.price)})</option>`).join('');
+      document.getElementById('qr-plan').innerHTML = opts;
+      document.getElementById('m-plan').innerHTML = opts;
+      const p0 = state.plans[0];
+      if (p0) document.getElementById('qr-fees').value = p0.price;
+    }
+
+    function updateWelcomePreview() {
+      const name = document.getElementById('qr-name').value.trim() || 'Rahul Sharma';
+      const planId = document.getElementById('qr-plan').value;
+      const plan = state.plans.find(p => p.id === planId) || state.plans[0];
+      const start = document.getElementById('qr-start').value || isoDate(0);
+      const expiry = addDays(start, plan ? plan.days : 30);
+      const fees = document.getElementById('qr-fees').value || (plan ? plan.price : 1500);
+      const msg = applyTemplate(state.settings.templates.welcome, {
+        name, planName: plan ? plan.name : 'Monthly', start, expiry, fees
+      });
+      document.getElementById('wa-welcome-preview').textContent = msg;
+    }
+
+    function drawQrPattern() {
+      const canvas = document.getElementById('qr-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const modules = 21;
+      const cell = size / modules;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#090b0c';
+
+      // Finder patterns
+      const drawFinder = (r, c) => {
+        ctx.fillRect(c * cell, r * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect((c + 1) * cell, (r + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#090b0c';
+        ctx.fillRect((c + 2) * cell, (r + 2) * cell, 3 * cell, 3 * cell);
+      };
+      drawFinder(0, 0);
+      drawFinder(0, modules - 7);
+      drawFinder(modules - 7, 0);
+
+      // Deterministic seed from gym name
+      const seedStr = state.settings.gymName + state.settings.ownerPhone;
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= modules - 8) || (r >= modules - 8 && c < 8);
+          if (inFinder) continue;
+          const v = Math.abs(Math.sin((r * 31 + c * 17 + hash) * 1.13));
+          if (v > 0.48) ctx.fillRect(c * cell, r * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+
+    // REMINDERS VIEW
+    function renderReminders() {
+      const sample = state.members[0] || { name: 'Rahul Sharma', fees: 1500, planName: 'Monthly', start: isoDate(-27), expiry: isoDate(3) };
+      const cards = [
+        { badge: '⏳ 3 din pehle', cls: 'bg-[#2ee86c]/15 text-brand-green', text: applyTemplate(state.settings.templates.before, sample), count: state.members.filter(m => { const d = diffDaysFromToday(m.expiry); return d > 0 && d <= 3; }).length },
+        { badge: '📅 Expiry ke din', cls: 'bg-[#fbbf24]/15 text-brand-yellow', text: applyTemplate(state.settings.templates.today, sample), count: state.members.filter(m => diffDaysFromToday(m.expiry) === 0).length },
+        { badge: '🔁 3 din baad', cls: 'bg-[#f87171]/15 text-brand-red', text: applyTemplate(state.settings.templates.after, sample), count: state.members.filter(m => diffDaysFromToday(m.expiry) < 0).length }
+      ];
+
+      document.getElementById('reminder-cards-grid').innerHTML = cards.map(c => `
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${c.cls}">${c.badge}</span>
+              <span class="text-xs font-semibold text-gray-400">${c.count} members</span>
+            </div>
+            <div class="bg-[#202c33] rounded-xl p-3 text-xs text-gray-100 leading-relaxed whitespace-pre-line">${escapeHtml(c.text)}</div>
+          </div>
+          <div class="py-2 rounded-xl bg-[#1a2833] text-sky-400 text-xs font-bold text-center">💳 Pay ${inr(sample.fees)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('reminder-sent-badge').textContent = `${state.remindersSent || 0} reminders sent`;
+
+      const queue = state.members.filter(m => diffDaysFromToday(m.expiry) <= 3).sort((a, b) => diffDaysFromToday(a.expiry) - diffDaysFromToday(b.expiry));
+      const qEl = document.getElementById('reminder-queue-list');
+      if (!queue.length) {
+        qEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Abhi koi reminder pending nahi hai.</p>`;
+      } else {
+        qEl.innerHTML = queue.map(m => {
+          const st = getMemberStatus(m);
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-brand-elevated border border-brand-border">
+              <div>
+                <p class="text-sm font-semibold text-white">${escapeHtml(m.name)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ml-1 ${st.badge}">${escapeHtml(st.label)}</span></p>
+                <p class="text-xs text-gray-400">${escapeHtml(m.phone)} · ${inr(m.fees)} · Expiry ${fmtDate(m.expiry)}</p>
+              </div>
+              <button data-action="wa" data-id="${m.id}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-black text-xs font-bold transition">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> Send Reminder
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // WHATSAPP BOT SIMULATOR
+    function renderBot() {
+      const box = document.getElementById('bot-messages');
+      box.innerHTML = state.botMessages.map(msg => `
+        <div class="flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line shadow ${msg.sender === 'user' ? 'bg-[#005c4b] text-white rounded-tr-sm' : 'bg-[#202c33] text-gray-100 rounded-tl-sm'}">
+            ${escapeHtml(msg.text)}
+            <div class="text-[9px] text-gray-300/70 text-right mt-1">${escapeHtml(msg.time || '')}</div>
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+
+      const pLog = document.getElementById('payments-log-list');
+      pLog.innerHTML = state.payments.slice(0, 8).map(p => `
+        <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-brand-elevated border border-brand-border">
+          <div>
+            <p class="font-semibold text-white">${escapeHtml(p.memberName)}</p>
+            <p class="text-[10px] text-gray-400">${escapeHtml(p.method)} · ${fmtShortDate(p.date)}</p>
+          </div>
+          <span class="font-bold text-brand-green">+${inr(p.amount)}</span>
+        </div>
+      `).join('');
+    }
+
+    function handleBotCommand(raw) {
+      const cmd = (raw || '').trim();
+      if (!cmd) return;
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.botMessages.push({ sender: 'user', text: cmd, time });
+
+      const low = cmd.toLowerCase();
+      let reply = '';
+
+      if (low === 'report') {
+        const active = state.members.filter(m => diffDaysFromToday(m.expiry) >= 0).length;
+        const todayJoin = state.members.filter(m => m.start === isoDate(0)).length;
+        const expiring = state.members.filter(m => { const d = diffDaysFromToday(m.expiry); return d > 0 && d <= 3; }).length;
+        const dueArr = state.members.filter(m => diffDaysFromToday(m.expiry) <= 0);
+        const dueAmt = dueArr.reduce((s, m) => s + Number(m.fees || 0), 0);
+        reply = `📊 ${state.settings.gymName} · live\n👥 Active members: ${active}\n🆕 Aaj join: ${todayJoin}\n🔔 Reminders gaye: ${state.remindersSent || 0}\n⏳ Expiring soon: ${expiring}\n💰 Fees baaki: ${dueArr.length} (${inr(dueAmt)})`;
+      } else if (low === 'due') {
+        const dueArr = state.members.filter(m => diffDaysFromToday(m.expiry) <= 3);
+        reply = dueArr.length
+          ? '⚠️ Fees baaki / expiring:\n' + dueArr.map(m => `• ${m.name}: ${inr(m.fees)} (${getMemberStatus(m).label})`).join('\n')
+          : '✅ Sabhi members ki fees paid hai!';
+      } else if (low.startsWith('paid ')) {
+        const nameQuery = cmd.slice(5).trim().toLowerCase();
+        const found = state.members.find(m => m.name.toLowerCase().includes(nameQuery));
+        if (found) {
+          const updated = renewMember(found.id, 'Cash', true);
+          reply = `✅ ${updated.name}: cash payment of Rs ${updated.fees} recorded.\nPlan renewed till ${fmtDate(updated.expiry)}.`;
+        } else {
+          reply = `❌ "${cmd.slice(5).trim()}" naam ka member nahi mila. Members tab mein check karo.`;
+        }
+      } else if (low === 'help') {
+        reply = 'Commands:\n• "paid Rahul" → cash entry + renew\n• "report" → live hisaab\n• "due" → fees baaki list';
+      } else {
+        reply = 'Samajh nahi aaya. Try karo: "paid Rahul", "report", ya "due".';
+      }
+
+      state.botMessages.push({ sender: 'bot', text: reply, time });
+      saveState();
+      renderBot();
+    }
+
+    // SETTINGS VIEW
+    function renderSettings() {
+      document.getElementById('set-gym-name').value = state.settings.gymName;
+      document.getElementById('set-owner-name').value = state.settings.ownerName;
+      document.getElementById('set-owner-phone').value = state.settings.ownerPhone;
+      document.getElementById('set-payment-link').value = state.settings.paymentLink;
+      document.getElementById('set-pin').value = state.settings.pin;
+      document.getElementById('set-pin-enabled').checked = !!state.settings.pinEnabled;
+
+      document.getElementById('tpl-welcome').value = state.settings.templates.welcome;
+      document.getElementById('tpl-before').value = state.settings.templates.before;
+      document.getElementById('tpl-today').value = state.settings.templates.today;
+      document.getElementById('tpl-after').value = state.settings.templates.after;
+
+      const plansEl = document.getElementById('plans-editor-list');
+      plansEl.innerHTML = state.plans.map(p => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-elevated border border-brand-border">
+          <div class="text-xs">
+            <span class="font-bold text-white">${escapeHtml(p.name)}</span>
+            <span class="text-gray-400 ml-2">${p.days} days</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-brand-yellow">${inr(p.price)}</span>
+            ${state.plans.length > 1 ? `<button data-delete-plan="${p.id}" class="p-1 text-gray-500 hover:text-brand-red" title="Delete plan"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      updateCalc();
+    }
+
+    function updateCalc() {
+      const gyms = Math.max(0, Number(document.getElementById('calc-gyms').value) || 0);
+      const setup = Math.max(0, Number(document.getElementById('calc-setup').value) || 0);
+      const monthly = Math.max(0, Number(document.getElementById('calc-monthly').value) || 0);
+      const cost = Math.max(0, Number(document.getElementById('calc-cost').value) || 0);
+      const rev = gyms * (setup + monthly * 12);
+      const mrr = gyms * monthly;
+      const profit = rev - (gyms * cost * 12);
+      document.getElementById('calc-out-rev').textContent = inr(rev);
+      document.getElementById('calc-out-mrr').textContent = inr(mrr);
+      document.getElementById('calc-out-profit').textContent = inr(profit);
+    }
+
+    // MEMBER MODAL
+    function openMemberModal(editId = null) {
+      populatePlanSelects();
+      document.getElementById('edit-member-id').value = editId || '';
+      document.getElementById('member-modal-title').textContent = editId ? 'Edit Member' : 'Add Member';
+      if (editId) {
+        const m = state.members.find(x => x.id === editId);
+        if (!m) return;
+        document.getElementById('m-name').value = m.name;
+        document.getElementById('m-phone').value = m.phone;
+        document.getElementById('m-plan').value = m.planId;
+        document.getElementById('m-fees').value = m.fees;
+        document.getElementById('m-start').value = m.start;
+        document.getElementById('m-expiry').value = m.expiry;
+      } else {
+        const p0 = state.plans[0];
+        document.getElementById('m-name').value = '';
+        document.getElementById('m-phone').value = '';
+        document.getElementById('m-plan').value = p0.id;
+        document.getElementById('m-fees').value = p0.price;
+        document.getElementById('m-start').value = isoDate(0);
+        document.getElementById('m-expiry').value = addDays(isoDate(0), p0.days);
+      }
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+
+    // PIN PAD
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots span');
+      dots.forEach((d, i) => {
+        d.classList.toggle('bg-brand-green', i < pinEntry.length);
+        d.classList.toggle('border-brand-green', i < pinEntry.length);
+      });
+    }
+
+    function showPinLock() {
+      pinEntry = '';
+      updatePinDots();
+      document.getElementById('pin-error').textContent = '';
+      document.getElementById('pin-overlay').classList.remove('hidden');
+    }
+
+    // INIT EVENT LISTENERS
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('qr-start').value = isoDate(0);
+      renderHeader();
+      populatePlanSelects();
+      renderDashboard();
+      renderMembers();
+      renderReminders();
+      renderBot();
+      renderSettings();
+      if (!state.settings.setupComplete) {
+        openSetupWizard();
+      } else if (state.settings.pinEnabled) {
+        showPinLock();
+      }
+      if (window.lucide) lucide.createIcons();
+
+      // Nav tabs
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.body.addEventListener('click', (e) => {
+        const goto = e.target.closest('.goto-btn');
+        if (goto) switchTab(goto.dataset.goto);
+
+        const act = e.target.closest('[data-action]');
+        if (act) {
+          const { action, id } = act.dataset;
+          if (action === 'pay') renewMember(id, 'Online');
+          if (action === 'wa') openWhatsAppForMember(id);
+          if (action === 'edit') openMemberModal(id);
+          if (action === 'delete') {
+            const m = state.members.find(x => x.id === id);
+            if (!m) return;
+            pendingDeleteId = id;
+            document.getElementById('delete-member-name').textContent = m.name;
+            document.getElementById('delete-modal').classList.remove('hidden');
+          }
+        }
+
+        const delPlan = e.target.closest('[data-delete-plan]');
+        if (delPlan) {
+          const pid = delPlan.dataset.deletePlan;
+          state.plans = state.plans.filter(p => p.id !== pid);
+          saveState();
+          populatePlanSelects();
+          renderSettings();
+          if (window.lucide) lucide.createIcons();
+          showToast('Plan removed');
+        }
+      });
+
+      // Top Add Member & Lock
+      document.getElementById('btn-add-member-top').addEventListener('click', () => openMemberModal());
+      document.getElementById('btn-add-member-dir').addEventListener('click', () => openMemberModal());
+      document.getElementById('btn-lock-app').addEventListener('click', showPinLock);
+      document.getElementById('btn-install-mobile').addEventListener('click', () => {
+        document.getElementById('install-modal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('close-install-modal').addEventListener('click', () => document.getElementById('install-modal').classList.add('hidden'));
+      document.getElementById('ok-install-modal').addEventListener('click', () => document.getElementById('install-modal').classList.add('hidden'));
+      document.getElementById('btn-native-install').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('native-install-box').classList.add('hidden');
+      });
+      document.getElementById('btn-rerun-setup').addEventListener('click', openSetupWizard);
+      document.getElementById('btn-skip-setup').addEventListener('click', () => {
+        state.settings.setupComplete = true;
+        saveState();
+        document.getElementById('setup-overlay').classList.add('hidden');
+        if (state.settings.pinEnabled) showPinLock();
+      });
+      document.getElementById('setup-wizard-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const gymName = document.getElementById('wiz-gym-name').value.trim() || 'Iron Pulse Fitness';
+        const ownerName = document.getElementById('wiz-owner-name').value.trim() || 'Gym Owner';
+        const ownerPhone = document.getElementById('wiz-owner-phone').value.trim();
+        const monthlyFee = Number(document.getElementById('wiz-monthly-fee').value) || 1500;
+        const pinVal = (document.getElementById('wiz-pin').value || '').replace(/\D/g, '').slice(0, 4);
+        const payLink = document.getElementById('wiz-payment-link').value.trim();
+        state.settings.gymName = gymName;
+        state.settings.ownerName = ownerName;
+        state.settings.ownerPhone = ownerPhone;
+        if (payLink) state.settings.paymentLink = payLink;
+        if (pinVal.length === 4) state.settings.pin = pinVal;
+        state.settings.pinEnabled = document.getElementById('wiz-pin-enabled').checked;
+        state.settings.setupComplete = true;
+        const mPlan = state.plans.find(p => p.id === 'monthly') || state.plans[0];
+        if (mPlan) mPlan.price = monthlyFee;
+        saveState();
+        document.getElementById('setup-overlay').classList.add('hidden');
+        renderHeader();
+        populatePlanSelects();
+        renderDashboard();
+        renderMembers();
+        renderReminders();
+        renderSettings();
+        drawQrPattern();
+        updateWelcomePreview();
+        if (window.lucide) lucide.createIcons();
+        showToast(`${gymName} ready hai! Install icon dabao mobile ke liye.`);
+      });
+
+      // PIN keypad
+      document.querySelectorAll('.pin-key').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (pinEntry.length >= 4) return;
+          pinEntry += btn.dataset.pin;
+          updatePinDots();
+          if (pinEntry.length === 4) {
+            if (pinEntry === String(state.settings.pin || '1234')) {
+              document.getElementById('pin-overlay').classList.add('hidden');
+            } else {
+              document.getElementById('pin-error').textContent = 'Galat PIN, dobara try karo';
+              setTimeout(() => { pinEntry = ''; updatePinDots(); }, 300);
+            }
+          }
+        });
+      });
+      document.getElementById('pin-clear').addEventListener('click', () => { pinEntry = ''; updatePinDots(); });
+      document.getElementById('pin-back').addEventListener('click', () => { pinEntry = pinEntry.slice(0, -1); updatePinDots(); });
+
+      // Search & Filters
+      document.getElementById('member-search').addEventListener('input', renderMembers);
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          currentFilter = chip.dataset.filter;
+          document.querySelectorAll('.filter-chip').forEach(c => {
+            const active = c.dataset.filter === currentFilter;
+            c.className = active
+              ? 'filter-chip px-3 py-2 rounded-xl text-xs font-semibold bg-brand-green text-black'
+              : 'filter-chip px-3 py-2 rounded-xl text-xs font-semibold bg-brand-elevated text-gray-300 border border-brand-border hover:text-white';
+          });
+          renderMembers();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      // QR form live preview
+      ['qr-name', 'qr-plan', 'qr-start', 'qr-fees'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateWelcomePreview);
+      });
+      document.getElementById('qr-plan').addEventListener('change', () => {
+        const p = state.plans.find(x => x.id === document.getElementById('qr-plan').value);
+        if (p) document.getElementById('qr-fees').value = p.price;
+        updateWelcomePreview();
+      });
+      document.getElementById('qr-member-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const plan = state.plans.find(p => p.id === document.getElementById('qr-plan').value) || state.plans[0];
+        const start = document.getElementById('qr-start').value || isoDate(0);
+        const expiry = addDays(start, plan.days);
+        const fees = Number(document.getElementById('qr-fees').value) || plan.price;
+        const m = {
+          id: 'm' + Date.now(),
+          name: document.getElementById('qr-name').value.trim(),
+          phone: document.getElementById('qr-phone').value.trim(),
+          planId: plan.id,
+          planName: plan.name,
+          fees,
+          start,
+          expiry
+        };
+        state.members.unshift(m);
+        state.payments.unshift({ id: 'p' + Date.now(), memberName: m.name, amount: fees, method: 'New Join', date: start });
+        saveState();
+        renderDashboard();
+        renderMembers();
+        e.target.reset();
+        document.getElementById('qr-start').value = isoDate(0);
+        document.getElementById('qr-fees').value = plan.price;
+        updateWelcomePreview();
+        showToast(`${m.name} added! Welcome ready`);
+      });
+      document.getElementById('btn-copy-welcome').addEventListener('click', () => {
+        copyText(document.getElementById('wa-welcome-preview').textContent);
+      });
+      document.getElementById('btn-print-qr').addEventListener('click', () => window.print());
+
+      // Member Modal Save
+      document.getElementById('m-plan').addEventListener('change', () => {
+        const p = state.plans.find(x => x.id === document.getElementById('m-plan').value);
+        if (p) {
+          document.getElementById('m-fees').value = p.price;
+          const st = document.getElementById('m-start').value || isoDate(0);
+          document.getElementById('m-expiry').value = addDays(st, p.days);
+        }
+      });
+      document.getElementById('member-modal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-member-id').value;
+        const plan = state.plans.find(p => p.id === document.getElementById('m-plan').value) || state.plans[0];
+        const data = {
+          name: document.getElementById('m-name').value.trim(),
+          phone: document.getElementById('m-phone').value.trim(),
+          planId: plan.id,
+          planName: plan.name,
+          fees: Number(document.getElementById('m-fees').value) || 0,
+          start: document.getElementById('m-start').value,
+          expiry: document.getElementById('m-expiry').value
+        };
+        if (editId) {
+          const idx = state.members.findIndex(x => x.id === editId);
+          if (idx > -1) state.members[idx] = { ...state.members[idx], ...data };
+          showToast('Member updated!');
+        } else {
+          state.members.unshift({ id: 'm' + Date.now(), ...data });
+          showToast('New member added!');
+        }
+        saveState();
+        document.getElementById('member-modal').classList.add('hidden');
+        renderDashboard();
+        renderMembers();
+        renderReminders();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('close-member-modal').addEventListener('click', () => document.getElementById('member-modal').classList.add('hidden'));
+      document.getElementById('cancel-member-modal').addEventListener('click', () => document.getElementById('member-modal').classList.add('hidden'));
+      document.getElementById('close-payment-modal').addEventListener('click', () => document.getElementById('payment-modal').classList.add('hidden'));
+
+      // Delete modal
+      document.getElementById('cancel-delete').addEventListener('click', () => document.getElementById('delete-modal').classList.add('hidden'));
+      document.getElementById('confirm-delete').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          state.members = state.members.filter(m => m.id !== pendingDeleteId);
+          pendingDeleteId = null;
+          saveState();
+          renderDashboard();
+          renderMembers();
+          renderReminders();
+          if (window.lucide) lucide.createIcons();
+          showToast('Member deleted');
+        }
+        document.getElementById('delete-modal').classList.add('hidden');
+      });
+
+      // Bot form & chips
+      document.getElementById('bot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('bot-input');
+        handleBotCommand(input.value);
+        input.value = '';
+      });
+      document.querySelectorAll('.bot-chip').forEach(ch => {
+        ch.addEventListener('click', () => handleBotCommand(ch.dataset.cmd));
+      });
+      document.getElementById('btn-clear-chat').addEventListener('click', () => {
+        state.botMessages = [{ sender: 'bot', text: 'Chat cleared. Try "paid Rahul" ya "report".', time: 'Now' }];
+        saveState();
+        renderBot();
+      });
+
+      // Settings save
+      document.getElementById('btn-save-branding').addEventListener('click', () => {
+        const pinVal = (document.getElementById('set-pin').value || '').replace(/\D/g, '').slice(0, 4);
+        state.settings.gymName = document.getElementById('set-gym-name').value.trim() || 'Iron Pulse Fitness';
+        state.settings.ownerName = document.getElementById('set-owner-name').value.trim();
+        state.settings.ownerPhone = document.getElementById('set-owner-phone').value.trim();
+        state.settings.paymentLink = document.getElementById('set-payment-link').value.trim();
+        if (pinVal.length === 4) state.settings.pin = pinVal;
+        state.settings.pinEnabled = document.getElementById('set-pin-enabled').checked;
+        saveState();
+        renderHeader();
+        drawQrPattern();
+        showToast('Gym branding & PIN saved!');
+      });
+
+      document.getElementById('add-plan-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-plan-name').value.trim();
+        const days = Number(document.getElementById('new-plan-days').value) || 30;
+        const price = Number(document.getElementById('new-plan-price').value) || 0;
+        state.plans.push({ id: 'pl_' + Date.now(), name, days, price });
+        saveState();
+        populatePlanSelects();
+        renderSettings();
+        if (window.lucide) lucide.createIcons();
+        e.target.reset();
+        showToast(`${name} plan added!`);
+      });
+
+      document.getElementById('btn-save-templates').addEventListener('click', () => {
+        state.settings.templates.welcome = document.getElementById('tpl-welcome').value;
+        state.settings.templates.before = document.getElementById('tpl-before').value;
+        state.settings.templates.today = document.getElementById('tpl-today').value;
+        state.settings.templates.after = document.getElementById('tpl-after').value;
+        saveState();
+        renderReminders();
+        updateWelcomePreview();
+        showToast('Message templates saved!');
+      });
+
+      ['calc-gyms', 'calc-setup', 'calc-monthly', 'calc-cost'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateCalc);
+      });
+
+      // Export CSV / JSON / Import / Reset
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const rows = [['Name', 'Phone', 'Plan', 'Fees', 'Start', 'Expiry', 'Status']];
+        state.members.forEach(m => rows.push([m.name, m.phone, m.planName, m.fees, m.start, m.expiry, getMemberStatus(m).label]));
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gym_members.csv';
+        a.click();
+        showToast('CSV exported!');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gym_automation_backup.json';
+        a.click();
+        showToast('Backup JSON downloaded!');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed.settings && Array.isArray(parsed.members)) {
+              state = parsed;
+              saveState();
+              renderHeader();
+              populatePlanSelects();
+              renderDashboard();
+              renderMembers();
+              renderReminders();
+              renderBot();
+              renderSettings();
+              if (window.lucide) lucide.createIcons();
+              showToast('Backup restored!');
+            }
+          } catch (err) {
+            showToast('Invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state = createDefaultState();
+        saveState();
+        renderHeader();
+        populatePlanSelects();
+        renderDashboard();
+        renderMembers();
+        renderReminders();
+        renderBot();
+        renderSettings();
+        if (window.lucide) lucide.createIcons();
+        showToast('Demo data reset ho gaya!');
+      });
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
